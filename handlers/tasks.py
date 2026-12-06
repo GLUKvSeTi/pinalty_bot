@@ -10,7 +10,7 @@ from aiogram.types import (
 )
 
 import db
-from config import ADMIN_IDS
+from config import ADMIN_IDS, CHAT_ID
 
 router = Router()
 
@@ -95,8 +95,20 @@ async def cb_status(cb: CallbackQuery) -> None:
     if not allowed:
         await cb.answer("Менять статус может только исполнитель или админ", show_alert=True)
         return
+    old_status = task["status"]
     await db.update_task_field(task["id"], "status", status)
     task = await db.get_task(task["id"])
     kb = admin_kb(task["id"]) if cb.from_user.id in ADMIN_IDS else status_kb(task["id"])
     await cb.message.edit_text(task_card(task), reply_markup=kb)
     await cb.answer("Статус обновлён")
+    if old_status != status and CHAT_ID and cb.message and cb.message.chat.id != CHAT_ID:
+        try:
+            await cb.bot.send_message(
+                CHAT_ID,
+                f"🔁 <b>Статус задачи #{task['id']} изменён</b>\n\n"
+                f"<b>Что нужно сделать:</b> {html.escape(task['description'])}\n"
+                f"📅 Срок: {task['date']} | 👤 {html.escape(task['responsible'])}\n"
+                f"{old_status} → <b>{status}</b>",
+            )
+        except Exception:
+            pass

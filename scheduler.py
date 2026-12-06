@@ -39,6 +39,16 @@ async def send_reminder(bot: Bot, task: dict, days_left: int) -> None:
     )
     if task["comment"]:
         text += f"\n🗒 {html.escape(task['comment'])}"
+    chat_text = (
+        f"📢 <b>Напоминание в команду</b>\n\n"
+        f"<b>Что нужно сделать:</b> {html.escape(task['description'])}\n"
+        f"📝 Тип: {html.escape(task['type'])} | 📢 Где: {html.escape(task['platform'])}\n"
+        f"📅 Срок: {task['date']} (через {days_left} дн.)\n"
+        f"👤 Ответственный: {html.escape(task['responsible'])}\n"
+        f"Статус: <b>{task['status']}</b>"
+    )
+    if task["comment"]:
+        chat_text += f"\n🗒 {html.escape(task['comment'])}"
     user = await db.get_user_by_name(task["responsible"])
     delivered = False
     if user:
@@ -55,6 +65,6 @@ async def send_reminder(bot: Bot, task: dict, days_left: int) -> None:
                 pass
     if CHAT_ID:
         try:
-            await bot.send_message(CHAT_ID, text)
+            await bot.send_message(CHAT_ID, chat_text)
         except Exception:
             pass
