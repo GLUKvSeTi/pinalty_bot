@@ -21,11 +21,16 @@ python bot.py
 ```
 
 ## Деплой на VPS (Linux + systemd)
+Полная пошаговая инструкция: [DEPLOY.md](DEPLOY.md)
+
+Кратко:
 ```bash
 sudo apt update && sudo apt install -y python3-venv git
 sudo mkdir -p /opt/pinalty_bot && sudo chown $USER /opt/pinalty_bot
 git clone <repo_url> /opt/pinalty_bot && cd /opt/pinalty_bot
-python3 -m venv venv && venv/bin/pip install -r requirements.txt
+python3 -m venv venv
+venv/bin/pip install --upgrade pip setuptools wheel   # обязательно: без этого старый pip собирает пакеты из исходников
+venv/bin/pip install -r requirements.txt
 cp .env.example .env && nano .env              # заполнить токен, админов, чат
 venv/bin/python scripts/seed.py
 sudo cp deploy/pinalty.service /etc/systemd/system/
