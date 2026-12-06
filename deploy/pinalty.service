@@ -1,0 +1,14 @@
+[Unit]
+Description=Pinalty Telegram Reminder Bot
+After=network.target
+
+[Service]
+Type=simple
+WorkingDirectory=/opt/pinalty_bot
+ExecStart=/opt/pinalty_bot/venv/bin/python bot.py
+Restart=always
+RestartSec=5
+EnvironmentFile=
+
+[Install]
+WantedBy=multi-user.target
